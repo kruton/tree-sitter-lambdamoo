@@ -155,14 +155,19 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   done
 
   if [[ ${#STAGED_VER_FILES[@]} -gt 0 && ${#UNSTAGED_VER_FILES[@]} -gt 0 ]]; then
-    echo "❌ Unstaged version file changes detected!"
+    if [[ "$AUTO_FIX" == "true" ]]; then
+      echo "⚠️  Versions match in the working tree. Stage the remaining changes before committing."
+    else
+      echo "❌ Unstaged version file changes detected!"
+    fi
     echo "The following version files are staged for commit:"
     for f in "${STAGED_VER_FILES[@]}"; do echo "  - $f"; done
     echo "However, the following version files have unstaged changes:"
     for f in "${UNSTAGED_VER_FILES[@]}"; do echo "  - $f"; done
-    echo ""
-    echo "Please stage all updated lock files, manifest files, and src/parser.c (e.g. git add package-lock.json Cargo.lock src/parser.c)."
-    exit 1
+    echo "To stage the remaining version changes, run git add ${UNSTAGED_VER_FILES[*]}"
+    if [[ "$AUTO_FIX" != "true" ]]; then
+      exit 1
+    fi
   fi
 fi
 
