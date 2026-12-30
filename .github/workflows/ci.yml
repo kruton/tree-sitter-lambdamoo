@@ -58,6 +58,15 @@ jobs:
       - name: Check version consistency
         run: ./scripts/check-versions.sh
 
+      - name: Check that generated parser files are up to date
+        if: runner.os == 'Linux'
+        env:
+          TREE_SITTER_ABI_VERSION: 15
+        run: |
+          tree-sitter generate
+          git add --intent-to-add -- src/
+          git diff --exit-code -- src/
+
       - name: Run tests
         uses: tree-sitter/parser-test-action@92e35c06b51ea26c80ffbd3cc8d9286d9110df17 # v3
         with:
